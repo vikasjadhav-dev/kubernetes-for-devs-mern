@@ -1,0 +1,36 @@
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: node-web-app
+  template:
+    metadata:
+      labels:
+        app: node-web-app
+    spec:
+      containers:
+      - name: node-container
+        image: my-node-app:v1
+        imagePullPolicy: Never # CRITICAL: Tells K8s to use the local image we built, not download from Docker Hub
+        ports:
+        - containerPort: 3000
+        
+        # Inject environment variables from the ConfigMap
+        envFrom:
+        - configMapRef:
+            name: node-app-config
+
+        # Production Resource allocation
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
